@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Spese">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Le Mie Spese</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Le Mie Spese</h1>
+    <input type="month" id="monthFilter" aria-label="Seleziona mese">
+  </header>
+
+  <main class="container">
+    <!-- Dashboard Mensile -->
+    <section class="summary-grid">
+      <div class="card income">
+        <span class="label">Entrate</span>
+        <strong id="totalIncome">+0,00 €</strong>
+      </div>
+      <div class="card expense">
+        <span class="label">Uscite</span>
+        <strong id="totalExpense">-0,00 €</strong>
+      </div>
+      <div class="card balance">
+        <span class="label">Risparmio Netto</span>
+        <strong id="netBalance">0,00 €</strong>
+      </div>
+    </section>
+
+    <!-- Azioni rapide -->
+    <section class="actions-bar">
+      <button id="toggleFormBtn" class="btn primary">+ Nuova transazione</button>
+      <label class="btn secondary file-btn">
+        Importa CSV
+        <input type="file" id="csvInput" accept=".csv" hidden>
+      </label>
+      <button id="exportCsvBtn" class="btn secondary">Esporta CSV</button>
+    </section>
+
+    <!-- Form Inserimento / Modifica -->
+    <section id="txFormSection" class="card form-card hidden">
+      <h2 id="formTitle">Nuova transazione</h2>
+      <form id="txForm">
+        <input type="hidden" id="txId">
+        <div class="form-row">
+          <label>Data e ora
+            <input type="datetime-local" id="txDate" required>
+          </label>
+          <label>Tipologia
+            <select id="txType" required>
+              <option value="uscita">Uscita (-)</option>
+              <option value="entrata">Entrata (+)</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Descrizione
+            <input type="text" id="txDesc" placeholder="es. Conad, Stipendio..." required>
+          </label>
+          <label>Importo (€)
+            <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="0.00" required>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Conto / Metodo
+            <select id="txAccount" required>
+              <option value="Revolut">Revolut</option>
+              <option value="Intesa">Intesa</option>
+              <option value="Apple Pay">Apple Pay</option>
+              <option value="Contanti">Contanti</option>
+            </select>
+          </label>
+          <label>Categoria
+            <select id="txCategory" required>
+              <option value="Alimentari">Alimentari</option>
+              <option value="Ristorazione">Ristorazione</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Automobile">Automobile</option>
+              <option value="Trasporti">Trasporti</option>
+              <option value="Casa/Bollette">Casa/Bollette</option>
+              <option value="Svago">Svago</option>
+              <option value="Salute">Salute</option>
+              <option value="Entrate">Entrate</option>
+              <option value="Altro">Altro</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Salva</button>
+          <button type="button" id="cancelFormBtn" class="btn secondary">Annulla</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filtri Tabella -->
+    <section class="filters card">
+      <input type="search" id="searchFilter" placeholder="Cerca descrizione...">
+      <select id="accountFilter">
+        <option value="">Tutti i conti</option>
+        <option value="Revolut">Revolut</option>
+        <option value="Intesa">Intesa</option>
+        <option value="Apple Pay">Apple Pay</option>
+        <option value="Contanti">Contanti</option>
+      </select>
+    </section>
+
+    <!-- Tabella stile Excel -->
+    <section class="table-wrapper card">
+      <table id="txTable">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrizione</th>
+            <th>Conto</th>
+            <th>Categoria</th>
+            <th class="num">Importo</th>
+            <th class="actions-col">Azioni</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+      <p id="emptyState" class="empty-state hidden">Nessuna transazione per questo mese.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
