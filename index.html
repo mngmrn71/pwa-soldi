@@ -18,26 +18,26 @@
   </header>
 
   <main class="container">
-    <!-- Dashboard Mensile -->
+    <!-- Contenitori sempre visibili in Home (Saldo + % sul totale) -->
+    <section class="card">
+      <h2 class="section-title">I tuoi contenitori</h2>
+      <div id="accountsGrid" class="accounts-grid"></div>
+    </section>
+
+    <!-- Riepilogo Mensile (Entrate, Uscite, Totale) -->
     <section class="summary-grid">
       <div class="card income">
-        <span class="label">Entrate</span>
+        <span class="label" id="incomeLabel">Entrate (Tutti)</span>
         <strong id="totalIncome">+0,00 €</strong>
       </div>
       <div class="card expense">
-        <span class="label">Uscite</span>
+        <span class="label" id="expenseLabel">Uscite (Tutti)</span>
         <strong id="totalExpense">-0,00 €</strong>
       </div>
       <div class="card balance">
-        <span class="label">Risparmio Netto</span>
+        <span class="label" id="balanceLabel">Totale (Tutti)</span>
         <strong id="netBalance">0,00 €</strong>
       </div>
-    </section>
-
-    <!-- Saldi per Conto / Contenitore -->
-    <section class="card">
-      <h2 class="section-title">Saldo nei contenitori (totale storico)</h2>
-      <div id="accountsGrid" class="accounts-grid"></div>
     </section>
 
     <!-- Azioni rapide -->
@@ -76,19 +76,18 @@
           </label>
         </div>
         <div class="form-row">
-          <label id="txAccountLabel">Conto / Metodo
+          <label id="txAccountLabel">Contenitore
             <select id="txAccount" required>
               <option value="Intesa">Intesa</option>
               <option value="Revolut">Revolut</option>
-              <option value="Contanti">Contanti</option>
+              <option value="Portafoglio">Portafoglio</option>
               <option value="Risparmi">Risparmi</option>
-              <option value="Apple Pay">Apple Pay</option>
             </select>
           </label>
-          <label id="txToAccountLabel" class="hidden">Verso conto (Destinazione)
+          <label id="txToAccountLabel" class="hidden">A contenitore (Destinazione)
             <select id="txToAccount">
               <option value="Revolut">Revolut</option>
-              <option value="Contanti">Contanti</option>
+              <option value="Portafoglio">Portafoglio</option>
               <option value="Risparmi">Risparmi</option>
               <option value="Intesa">Intesa</option>
             </select>
@@ -115,16 +114,15 @@
       </form>
     </section>
 
-    <!-- Filtri Tabella -->
+    <!-- Filtri Tabella e Contenitore -->
     <section class="filters card">
       <input type="search" id="searchFilter" placeholder="Cerca descrizione o categoria...">
-      <select id="accountFilter">
-        <option value="">Tutti i conti</option>
+      <select id="accountFilter" aria-label="Filtra per contenitore">
+        <option value="">Tutti i contenitori</option>
         <option value="Intesa">Intesa</option>
         <option value="Revolut">Revolut</option>
-        <option value="Contanti">Contanti</option>
+        <option value="Portafoglio">Portafoglio</option>
         <option value="Risparmi">Risparmi</option>
-        <option value="Apple Pay">Apple Pay</option>
       </select>
     </section>
 
@@ -135,7 +133,7 @@
           <tr>
             <th>Data</th>
             <th>Descrizione</th>
-            <th>Conto</th>
+            <th>Contenitore</th>
             <th>Categoria</th>
             <th class="num">Importo</th>
             <th class="actions-col">Azioni</th>

@@ -63,6 +63,64 @@ body {
   color: var(--muted);
 }
 
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .accounts-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.account-pill {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.account-pill.active {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+
+.account-pill .acc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.account-pill .acc-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.account-pill .acc-pct {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: #dbeafe;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.account-pill .acc-val {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -80,33 +138,6 @@ body {
 .summary-grid strong { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .income strong { color: var(--income); }
 .expense strong { color: var(--expense); }
-
-.accounts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px;
-}
-
-.account-pill {
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.account-pill .acc-name {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.account-pill .acc-val {
-  font-size: 0.95rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 
 .actions-bar {
   display: flex;
