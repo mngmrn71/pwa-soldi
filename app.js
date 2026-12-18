@@ -1,7 +1,6 @@
 const STORAGE_KEY = 'le_mie_spese_tx_v1';
 const ACCOUNTS = ['Intesa', 'Revolut', 'Portafoglio', 'Risparmi'];
 
-// Carica e migra eventuali vecchie voci "Contanti" in "Portafoglio"
 let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map((tx) => ({
   ...tx,
   account: tx.account === 'Contanti' ? 'Portafoglio' : tx.account,
@@ -12,7 +11,7 @@ let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map((tx
 const monthFilter = document.getElementById('monthFilter');
 const searchFilter = document.getElementById('searchFilter');
 const accountFilter = document.getElementById('accountFilter');
-const txBody = document.getElementById('txBody');
+const txList = document.getElementById('txList');
 const emptyState = document.getElementById('emptyState');
 
 const incomeLabel = document.getElementById('incomeLabel');
@@ -28,6 +27,7 @@ const txForm = document.getElementById('txForm');
 const formTitle = document.getElementById('formTitle');
 const toggleFormBtn = document.getElementById('toggleFormBtn');
 const cancelFormBtn = document.getElementById('cancelFormBtn');
+const deleteFormBtn = document.getElementById('deleteFormBtn');
 const csvInput = document.getElementById('csvInput');
 const exportCsvBtn = document.getElementById('exportCsvBtn');
 
@@ -45,7 +45,11 @@ function save() {
 }
 
 function formatCurrency(val) {
-  return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val);
+  return new Intl.NumberFormat('it-IT', {
+    style: 'currency',
+    currency: 'EUR',
+    useGrouping: true
+  }).format(val);
 }
 
 function formatDate(iso) {
@@ -62,7 +66,7 @@ function syncTypeUI() {
   const isTrf = txTypeSelect.value === 'trasferimento';
   txToAccountLabel.classList.toggle('hidden', !isTrf);
   txCategoryLabel.classList.toggle('hidden', isTrf);
-  txAccountLabel.firstChild.textContent = isTrf ? 'Da contenitore (Origine) ' : 'Contenitore ';
+  txAccountLabel.firstChild.textContent = isTrf ? 'Da contenitore ' : 'Contenitore ';
 }
 
 txTypeSelect.addEventListener('change', syncTypeUI);
@@ -95,7 +99,6 @@ function render() {
     }
   });
 
-  // Calcolo totale positivo per le percentuali dei contenitori
   const totalPositive = ACCOUNTS.reduce((sum, a) => sum + Math.max(0, balances[a] || 0), 0);
 
   accountsGrid.innerHTML = ACCOUNTS.map((a) => {
@@ -113,24 +116,22 @@ function render() {
     `;
   }).join('');
 
-  // 2. Filtraggio tabella
+  // 2. Filtraggio transazioni
   const filtered = transactions
     .filter((tx) => (!selectedMonth || tx.date.startsWith(selectedMonth)))
     .filter((tx) => (!acc || tx.account === acc || tx.toAccount === acc))
     .filter((tx) => (!search || tx.desc.toLowerCase().includes(search) || (tx.category || '').toLowerCase().includes(search)))
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  // 3. Calcolo Entrate / Uscite / Totale in base al filtro contenitore
+  // 3. Calcolo Entrate / Uscite / Totale
   let income = 0;
   let expense = 0;
   filtered.forEach((tx) => {
     const amt = Number(tx.amount);
     if (!acc) {
-      // Vista "Tutti i contenitori": i giroconti non alterano entrate/uscite
       if (tx.type === 'entrata') income += amt;
       else if (tx.type === 'uscita') expense += amt;
     } else {
-      // Vista singolo contenitore: include anche i trasferimenti in ingresso/uscita
       if (tx.type === 'entrata' && tx.account === acc) income += amt;
       else if (tx.type === 'uscita' && tx.account === acc) expense += amt;
       else if (tx.type === 'trasferimento') {
@@ -150,7 +151,8 @@ function render() {
   const net = income - expense;
   netBalanceEl.textContent = `${net >= 0 ? '+' : ''}${formatCurrency(net)}`;
 
-  txBody.innerHTML = '';
+  // 4. Render lista mobile
+  txList.innerHTML = '';
   if (filtered.length === 0) {
     emptyState.classList.remove('hidden');
     return;
@@ -158,9 +160,11 @@ function render() {
   emptyState.classList.add('hidden');
 
   filtered.forEach((tx) => {
-    const tr = document.createElement('tr');
-    let sign = '-', cls = 'amt-out', accText = tx.account, catText = tx.category;
+    const div = document.createElement('div');
+    div.className = 'tx-item';
+    div.onclick = () => window.editTx(tx.id);
 
+    let sign = '-', cls = 'amt-out', accText = tx.account, catText = tx.category;
     if (tx.type === 'entrata') {
       sign = '+';
       cls = 'amt-in';
@@ -171,18 +175,14 @@ function render() {
       catText = 'Giroconto';
     }
 
-    tr.innerHTML = `
-      <td>${formatDate(tx.date)}</td>
-      <td>${tx.desc}</td>
-      <td>${accText}</td>
-      <td>${catText}</td>
-      <td class="num ${cls}">${sign}${formatCurrency(Number(tx.amount))}</td>
-      <td class="actions-col">
-        <button class="btn secondary small" onclick="editTx('${tx.id}')">Modifica</button>
-        <button class="btn danger small" onclick="deleteTx('${tx.id}')">Elimina</button>
-      </td>
+    div.innerHTML = `
+      <div class="tx-left">
+        <span class="tx-desc">${tx.desc}</span>
+        <span class="tx-meta">${formatDate(tx.date)} · ${accText} · ${catText}</span>
+      </div>
+      <span class="tx-right ${cls}">${sign}${formatCurrency(Number(tx.amount))}</span>
     `;
-    txBody.appendChild(tr);
+    txList.appendChild(div);
   });
 }
 
@@ -193,12 +193,23 @@ toggleFormBtn.addEventListener('click', () => {
   const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   document.getElementById('txDate').value = localNow;
   formTitle.textContent = 'Nuova transazione';
+  deleteFormBtn.classList.add('hidden');
   syncTypeUI();
   txFormSection.classList.remove('hidden');
+  txFormSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 cancelFormBtn.addEventListener('click', () => {
   txFormSection.classList.add('hidden');
+});
+
+deleteFormBtn.addEventListener('click', () => {
+  const id = document.getElementById('txId').value;
+  if (!id || !confirm('Eliminare questa transazione?')) return;
+  transactions = transactions.filter((t) => t.id !== id);
+  save();
+  txFormSection.classList.add('hidden');
+  render();
 });
 
 // Salvataggio form
@@ -248,14 +259,9 @@ window.editTx = (id) => {
   document.getElementById('txCategory').value = tx.category === 'Giroconto' ? 'Altro' : tx.category;
   syncTypeUI();
   formTitle.textContent = 'Modifica transazione';
+  deleteFormBtn.classList.remove('hidden');
   txFormSection.classList.remove('hidden');
-};
-
-window.deleteTx = (id) => {
-  if (!confirm('Eliminare questa transazione?')) return;
-  transactions = transactions.filter((t) => t.id !== id);
-  save();
-  render();
+  txFormSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 // Esporta CSV
