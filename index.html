@@ -34,6 +34,12 @@
       </div>
     </section>
 
+    <!-- Saldi per Conto / Contenitore -->
+    <section class="card">
+      <h2 class="section-title">Saldo nei contenitori (totale storico)</h2>
+      <div id="accountsGrid" class="accounts-grid"></div>
+    </section>
+
     <!-- Azioni rapide -->
     <section class="actions-bar">
       <button id="toggleFormBtn" class="btn primary">+ Nuova transazione</button>
@@ -57,27 +63,37 @@
             <select id="txType" required>
               <option value="uscita">Uscita (-)</option>
               <option value="entrata">Entrata (+)</option>
+              <option value="trasferimento">Trasferimento (Giroconto)</option>
             </select>
           </label>
         </div>
         <div class="form-row">
           <label>Descrizione
-            <input type="text" id="txDesc" placeholder="es. Conad, Stipendio..." required>
+            <input type="text" id="txDesc" placeholder="es. Conad, Stipendio, Giroconto..." required>
           </label>
           <label>Importo (€)
             <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="0.00" required>
           </label>
         </div>
         <div class="form-row">
-          <label>Conto / Metodo
+          <label id="txAccountLabel">Conto / Metodo
             <select id="txAccount" required>
-              <option value="Revolut">Revolut</option>
               <option value="Intesa">Intesa</option>
-              <option value="Apple Pay">Apple Pay</option>
+              <option value="Revolut">Revolut</option>
               <option value="Contanti">Contanti</option>
+              <option value="Risparmi">Risparmi</option>
+              <option value="Apple Pay">Apple Pay</option>
             </select>
           </label>
-          <label>Categoria
+          <label id="txToAccountLabel" class="hidden">Verso conto (Destinazione)
+            <select id="txToAccount">
+              <option value="Revolut">Revolut</option>
+              <option value="Contanti">Contanti</option>
+              <option value="Risparmi">Risparmi</option>
+              <option value="Intesa">Intesa</option>
+            </select>
+          </label>
+          <label id="txCategoryLabel">Categoria
             <select id="txCategory" required>
               <option value="Alimentari">Alimentari</option>
               <option value="Ristorazione">Ristorazione</option>
@@ -101,13 +117,14 @@
 
     <!-- Filtri Tabella -->
     <section class="filters card">
-      <input type="search" id="searchFilter" placeholder="Cerca descrizione...">
+      <input type="search" id="searchFilter" placeholder="Cerca descrizione o categoria...">
       <select id="accountFilter">
         <option value="">Tutti i conti</option>
-        <option value="Revolut">Revolut</option>
         <option value="Intesa">Intesa</option>
-        <option value="Apple Pay">Apple Pay</option>
+        <option value="Revolut">Revolut</option>
         <option value="Contanti">Contanti</option>
+        <option value="Risparmi">Risparmi</option>
+        <option value="Apple Pay">Apple Pay</option>
       </select>
     </section>
 
